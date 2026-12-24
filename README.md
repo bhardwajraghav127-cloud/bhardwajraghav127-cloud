@@ -1,6 +1,6 @@
 <h1><picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="assets/hero.svg">
-  <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Computer Science Undergraduate. Full-Stack Development, DSA and AI Reliability.">
+  <source media="(prefers-reduced-motion: no-preference)" srcset="assets/hero.svg?v=2">
+  <img width="100%" src="assets/hero-still.svg?v=2" alt="Raghav Sharma — Computer Science Undergraduate. Full-Stack Development, DSA and AI Reliability.">
 </picture></h1>
 
 <p>
