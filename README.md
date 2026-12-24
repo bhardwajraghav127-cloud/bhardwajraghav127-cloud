@@ -212,3 +212,7 @@ Last successful refresh on 24 Dec 2026 at 13:14:34 UTC. [Chart methodology](MAIN
 <img width="100%" src="assets/footer.svg" alt="">
 
 **Raghav Sharma** · [Raghav Sharma on GitHub](https://github.com/bhardwajraghav127-cloud) · [Back to projects](#featured-projects)
+
+
+<img src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&label=Profile+views&color=0b1d33" width="1" height="1" alt="Approximate profile views" />
+
