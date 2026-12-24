@@ -9,6 +9,15 @@
   <a href="mailto:authenticrb018@gmail.com"><img src="assets/contact-email.svg" width="136" height="44" alt="Contact me by email"></a>
 </p>
 
+<!-- profile-stats:start -->
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
+  <img width="100%" src="assets/profile-stats.svg" alt="GitHub profile statistics: approximate profile views, followers, public repositories, annual contributions, current contribution streak, and total stars earned.">
+</picture>
+
+<!-- profile-stats:end -->
+
 [Projects](#featured-projects) · [Engineering lab](#engineering-lab) · [Skills](#technical-skills) · [GitHub activity](#github-activity)
 
 I’m **Raghav Sharma**, a computer science student developing my skills in software engineering and full-stack development. I’m interested in how systems make decisions, from finding paths through graphs to making AI-assisted reviews easier to evaluate.
@@ -113,7 +122,7 @@ Annual contributions: **55** · Eligible commits: **6** · Current streak · day
 
 </details>
 
-![Share of GitHub-attributed bytes across owned public non-fork repositories. TypeScript 56.7%, C++ 28.3%, Python 10.1%, CSS 1.9%, JavaScript 1.4%, Other 1.6%.](assets/languages.svg)
+![Share of GitHub-attributed bytes across owned public non-fork repositories. TypeScript 55.5%, C++ 27.7%, Python 12.0%, CSS 1.9%, JavaScript 1.4%, Other 1.6%.](assets/languages.svg)
 
 <details>
 <summary>Read the underlying counts</summary>
@@ -196,7 +205,7 @@ Partial months at the edges count only dates in the window. The current streak e
 
 </details>
 
-Last successful refresh on 24 Dec 2026 at 12:09:15 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
+Last successful refresh on 24 Dec 2026 at 12:51:15 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
 
 <!-- activity:end -->
 

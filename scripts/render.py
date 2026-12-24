@@ -14,6 +14,8 @@ from collect import DAYS, require, utc, validate, window
 START = "<!-- activity:start -->"
 END = "<!-- activity:end -->"
 FILES = ("overview", "calendar", "terrain", "monthly", "breakdown", "snake", "snake-still", "languages")
+STATS_START = "<!-- profile-stats:start -->"
+STATS_END = "<!-- profile-stats:end -->"
 COLORS = (CYAN, PURPLE, "#62acff", "#a7e4cf", "#dbbbff", "#92a5bf")
 LEVELS = ("#23354b", "#275f7b", "#268fa8", "#43c6dc", "#a4f6fc")
 TYPES = {
@@ -216,6 +218,54 @@ def languages(rows):
     )
 
 
+def stats_panel(values, light=False):
+    """Six compact profile metrics, shared across GitHub's two color schemes."""
+    items = (
+        ("Profile views · approx.", values[0], "◉"),
+        ("Followers", values[1], "↗"),
+        ("Public repositories", values[2], "⌘"),
+        ("Annual contributions", values[3], "▦"),
+        ("Current streak", values[4], "↗"),
+        ("Total stars earned", values[5], "★"),
+    )
+    p = []
+    for i, (title, value, icon) in enumerate(items):
+        col, row = i % 3, i // 3
+        x, y = 12 + col * 248, 12 + row * 100
+        p += [
+            f'<rect x="{x}" y="{y}" width="236" height="88" rx="11" fill="#0e1e31" stroke="#243e58"/>',
+            f'<circle cx="{x+31}" cy="{y+44}" r="17" fill="#12344a" stroke="#2c8397"/>',
+            label(x + 31, y + 50, icon, 14, CYAN, 700),
+            label(x + 58, y + 35, title, 15, SOFT, 550),
+            label(x + 58, y + 65, show(value), 21, PALE, 700, True),
+        ]
+    doc = svg(
+        "GitHub profile statistics",
+        "Six profile metrics in a compact three-column, two-row layout. Unverified values are marked unavailable. Profile views are approximate page hits from Komarev.",
+        212, "".join(p), width=760, radius=16,
+    )
+    if light:
+        doc = (doc.replace('<stop stop-color="#07111f"/><stop offset="1" stop-color="#0c1a2b"/>',
+                           '<stop stop-color="#f6f9fc"/><stop offset="1" stop-color="#eaf2f8"/>')
+               .replace('fill="#0e1e31" stroke="#243e58"', 'fill="#ffffff" stroke="#c7d6e2"')
+               .replace('fill="#12344a" stroke="#2c8397"', 'fill="#e7f5f8" stroke="#74b8c5"')
+               .replace(SOFT, "#476176").replace(PALE, "#102338"))
+    return doc
+
+
+def stats_markdown(data):
+    current = metrics(data["counts"])[0]
+    values = (
+        data["profile_views"], data["followers"], data["public_repositories"],
+        data["total"], current, data["stars"],
+    )
+    # Whitelist values and encode display text only through label() in SVG.
+    return '''<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
+  <img width="100%" src="assets/profile-stats.svg" alt="GitHub profile statistics: approximate profile views, followers, public repositories, annual contributions, current contribution streak, and total stars earned.">
+</picture>''', values
+
+
 
 
 def build(data):
@@ -237,6 +287,8 @@ def build(data):
             "Language distribution", "No language bytes were returned for public repositories in scope.",
             115, label(44, 67, "No public language data in scope", 33),
         ),
+        "profile-stats": stats_panel((data["profile_views"], data["followers"], data["public_repositories"], data["total"], current, data["stars"])),
+        "profile-stats-light": stats_panel((data["profile_views"], data["followers"], data["public_repositories"], data["total"], current, data["stars"]), True),
     }
     avg_text = f"{average:.2f}" if average is not None else "Unavailable"
     summary = " · ".join(f"{title}: **{value}**" for title, value in values)
@@ -294,6 +346,12 @@ def install(data, root=ROOT):
         original.count(START) == original.count(END) == 1
         and original.index(START) < original.index(END)
     )
+    require(original.count(STATS_START) == original.count(STATS_END) == 1
+            and original.index(STATS_START) < original.index(STATS_END),
+            "Profile statistics insertion markers are missing or ambiguous.")
+    stats_md, _ = stats_markdown(data)
+    stats_updated = original.split(STATS_START)[0] + STATS_START + "\n\n" + stats_md + "\n\n" + STATS_END + original.split(STATS_END)[1]
+    original = stats_updated
     updated = (
         original.split(START)[0]
         + START
@@ -315,6 +373,8 @@ def install(data, root=ROOT):
     for key in FILES:
         path = root / "assets" / (key + ".svg")
         path.write_text(figures[key], encoding="utf-8")
+    for key in ("profile-stats", "profile-stats-light"):
+        (root / "assets" / (key + ".svg")).write_text(figures[key], encoding="utf-8")
     readme.write_text(updated, encoding="utf-8")
 
 

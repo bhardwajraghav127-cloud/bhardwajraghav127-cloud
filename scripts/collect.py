@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from html.parser import HTMLParser
 from http.client import HTTPSConnection, HTTPException
 from socket import gaierror
+from xml.etree import ElementTree as ET
 
 LOGIN = "bhardwajraghav127-cloud"
 DAYS = 365
@@ -22,9 +23,10 @@ CATEGORIES = {
 }
 LEVELS = ("NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE")
 QUERY = """
-query Profile($login: String!, $from: DateTime!, $to: DateTime!) {
+query Profile($login: String!, $from: DateTime!, $to: DateTime!, $after: String) {
   user(login: $login) {
     login
+    followers { totalCount }
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         totalContributions
@@ -37,10 +39,11 @@ query Profile($login: String!, $from: DateTime!, $to: DateTime!) {
       totalPullRequestReviewContributions
       totalRepositoryContributions
     }
-    repositories(first: 100, ownerAffiliations: [OWNER], visibility: PUBLIC, isFork: false) {
-      pageInfo { hasNextPage }
+    repositories(first: 100, after: $after, ownerAffiliations: [OWNER], visibility: PUBLIC) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
       nodes {
-        visibility isPrivate isFork
+        visibility isPrivate isFork stargazerCount
         languages(first: 100) {
           pageInfo { hasNextPage }
           edges { size node { name } }
@@ -120,7 +123,7 @@ def complete(connection, key="nodes"):
         "GitHub returned additional repository or language pages. Cannot publish a partial language breakdown.",
     )
     values = connection[key]
-    require(type(values) is list and len(values) <= LIMIT)
+    require(type(values) is list)
     return values
 
 
@@ -133,7 +136,7 @@ def window(start):
 
 
 def validate(data):
-    require(set(data) == {"start", "observed", "counts", "levels", "total", "categories", "restricted", "bytes"})
+    require(set(data) == {"start", "observed", "counts", "levels", "total", "categories", "restricted", "bytes", "followers", "public_repositories", "stars", "profile_views"})
     start = date.fromisoformat(data["start"])
     stamp = utc(data["observed"])
     require(iso(stamp) == data["observed"] and start.isoformat() == data["start"])
@@ -148,6 +151,11 @@ def validate(data):
     require(type(data["categories"]) is dict and set(data["categories"]) == CATEGORIES.keys())
     for size in data["bytes"].values():
         number(size)
+    for key in ("followers", "public_repositories", "stars"):
+        if data[key] is not None:
+            number(data[key])
+    if data["profile_views"] is not None:
+        number(data["profile_views"])
     categories = sum(number(n) for n in data["categories"].values() if n is not None)
     restricted = 0 if data["restricted"] is None else number(data["restricted"])
     require(categories + restricted <= data["total"])
@@ -193,8 +201,16 @@ def aggregate(response, observed, public_counts):
     if sum(categories.values()) + restricted > total:
         categories = dict.fromkeys(CATEGORIES)
     totals = Counter()
+    stars = 0
+    repositories = user["repositories"]
+    require(len(repositories["nodes"]) == number(repositories["totalCount"]),
+            "GitHub public repository pages were incomplete. No profile metrics can be published.")
     for repo in complete(user["repositories"]):
-        if not public(repo) or repo["isFork"] is not False:
+        if not public(repo):
+            continue
+        if repo["isFork"] is False:
+            stars += number(repo["stargazerCount"])
+        if repo["isFork"] is not False:
             continue
         for edge in complete(repo["languages"], "edges"):
             lang = edge["node"]["name"]
@@ -204,6 +220,9 @@ def aggregate(response, observed, public_counts):
         "start": start.isoformat(), "observed": iso(observed), "counts": counts,
         "levels": levels, "total": total, "categories": categories,
         "restricted": restricted or None, "bytes": dict(totals),
+        "followers": number(user["followers"]["totalCount"]),
+        "public_repositories": number(repositories["totalCount"]), "stars": stars,
+        "profile_views": None,
     })
 
 
@@ -356,6 +375,19 @@ def request_public_calendar(start, last):
         raise CollectionError("Public GitHub calendar returned unrecognized date or count markup.") from None
 
 
+def parse_profile_views(badge):
+    """Accept one integer rendered by the external page-hit counter, never its markup."""
+    try:
+        root = ET.fromstring(badge)
+        require(root.tag.rsplit("}", 1)[-1] == "svg")
+        values = [node.text.strip() for node in root.iter()
+                  if node.text and re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)", node.text.strip(), re.ASCII)]
+        require(len(values) == 1)
+        return number(int(values[0].replace(",", "")))
+    except (ET.ParseError, TypeError, ValueError):
+        raise CollectionError("The approximate profile view counter returned an unreadable SVG value.") from None
+
+
 def fetch_public(start, last):
     expected = window(start)
     require(expected[-1] == last, "Public calendar request must span exactly 365 complete UTC dates.")
@@ -387,27 +419,58 @@ def fetch():
     last = end - timedelta(seconds=1)
     token = os.environ.get("GITHUB_TOKEN")
     require(token, "Missing GitHub credential. Run the local collection wrapper with your existing GitHub CLI login.")
-    payload = read_response(
-        "GitHub GraphQL", "api.github.com", "POST", "/graphql",
-        {
-            "User-Agent": "profile-activity-check",
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token,
-        },
-        json.dumps({"query": QUERY, "variables": {"login": LOGIN, "from": iso(first), "to": iso(last)}}),
-    )
-    try:
-        result = json.loads(payload)
-        check_graphql_errors(result)
-    except CollectionError:
-        raise
-    except (AttributeError, TypeError, ValueError):
-        raise CollectionError("GitHub GraphQL returned an unreadable or unexpected response.") from None
+    headers = {
+        "User-Agent": "profile-activity-check", "Content-Type": "application/json",
+        "Authorization": "Bearer " + token,
+    }
+    result = None
+    after = None
+    repositories = []
+    while True:
+        payload = read_response(
+            "GitHub GraphQL", "api.github.com", "POST", "/graphql", headers,
+            json.dumps({"query": QUERY, "variables": {"login": LOGIN, "from": iso(first), "to": iso(last), "after": after}}),
+        )
+        try:
+            page = json.loads(payload)
+            check_graphql_errors(page)
+            user = page["data"]["user"]
+            require(user is not None and user["login"].lower() == LOGIN,
+                    "GitHub GraphQL did not return the expected profile for this credential.")
+            connection = user["repositories"]
+            if result is None:
+                result = page
+            else:
+                require(connection["totalCount"] == result["data"]["user"]["repositories"]["totalCount"],
+                        "GitHub repository totals changed during collection. Run collection again.")
+            repositories.extend(connection["nodes"])
+            if not connection["pageInfo"]["hasNextPage"]:
+                break
+            cursor = connection["pageInfo"]["endCursor"]
+            require(isinstance(cursor, str) and cursor and cursor != after,
+                    "GitHub returned an invalid repository pagination cursor.")
+            after = cursor
+        except CollectionError:
+            raise
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            raise CollectionError("GitHub GraphQL returned an unreadable or unexpected response.") from None
+    result["data"]["user"]["repositories"]["nodes"] = repositories
+    result["data"]["user"]["repositories"]["pageInfo"]["hasNextPage"] = False
     public_counts = fetch_public(first.date(), last.date())
     observed = datetime.now(UTC)
     require(observed.date() == now.date(), "UTC midnight passed during collection. Run collection again for the new date window.")
     try:
-        return aggregate(result, observed, public_counts)
+        snapshot = aggregate(result, observed, public_counts)
+        try:
+            badge = read_response(
+                "Approximate profile view counter", "komarev.com", "GET",
+                f"/ghpvc/?username={LOGIN}&label=Profile+views&color=0b1d33&style=flat-square",
+                {"User-Agent": "profile-activity-check", "Accept": "image/svg+xml"},
+            )
+            snapshot["profile_views"] = parse_profile_views(badge)
+        except (CollectionError, ET.ParseError, ValueError):
+            pass
+        return validate(snapshot)
     except CollectionError:
         raise
     except (AttributeError, IndexError, KeyError, TypeError, ValueError):
