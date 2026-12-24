@@ -1,6 +1,6 @@
 <h1><picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/hero.svg">
-  <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Engineering">
+  <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Computer Science Undergraduate. Full-Stack Development, DSA and AI Reliability.">
 </picture></h1>
 
 <p>
@@ -89,64 +89,117 @@ I’m studying data structures and algorithms, software engineering and system d
 
 <!-- activity:start -->
 
-**6 public commit contributions** on 2 active days. Peak of 4 in one day. Window 2026-10-01 to 2026-12-23 UTC.
+Annual contributions: **55** · Eligible commits: **6** · Current streak · days: **9** · Longest streak · days: **9** · Active days: **13** · Peak in one day: **9**. Average per active day: **4.23**.
 
-![Calendar of public commit contributions by UTC date. Exact daily values follow below when there is activity.](assets/calendar.svg)
+**2025-12-24 through 2026-12-23 UTC** · 365 complete days. The total matches the public profile calendar for this window.
+
+![Annual contribution overview. Exact figures are listed above.](assets/overview.svg)
+
+![Contribution heatmap by date, with five intensity levels.](assets/calendar.svg)
+
+![Monthly totals and cumulative growth. Exact values are in the table below.](assets/monthly.svg)
+
+![Contribution types from GitHub. Exact counts and availability are listed below.](assets/breakdown.svg)
 
 <details>
-<summary>Explore the 3D contribution terrain</summary>
+<summary>Explore the annual 3D terrain and contribution snake</summary>
 
-![Isometric view of the same calendar, with taller bars for busier dates.](assets/terrain.svg)
-
-</details>
-
-<details>
-<summary>Follow the contribution snake</summary>
+![Isometric terrain for the same annual calendar.](assets/terrain.svg)
 
 <picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/snake.svg">
-  <img width="100%" src="assets/snake-still.svg" alt="A snake visits days with public commits in the same twelve-week window.">
+  <img width="100%" src="assets/snake-still.svg" alt="A path through active dates in the annual contribution calendar.">
 </picture>
 
 </details>
 
-![Language share by bytes in owned public repositories excluding forks. TypeScript 59.8%, C++ 29.9%, Python 5.1%, CSS 2.0%, JavaScript 1.5%, Other 1.7%.](assets/languages.svg)
+![Share of GitHub-attributed bytes across owned public non-fork repositories. TypeScript 56.7%, C++ 28.3%, Python 10.1%, CSS 1.9%, JavaScript 1.4%, Other 1.6%.](assets/languages.svg)
 
 <details>
-<summary>Read the chart values as text</summary>
+<summary>Read the underlying counts</summary>
 
-**6 public commit contributions** over 2 active days. Each row lists seven consecutive UTC days, starting on the date shown.
+Eligible commits: 6 · Pull requests: 0 · Issues: 0 · Pull request reviews: 0 · Repositories created: 2. Restricted aggregate: 46. It is never added to the calendar total.
 
-| Week starting | Daily counts | Total |
-| --- | --- | ---: |
-| 2026-10-01 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-10-08 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-10-15 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-10-22 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-10-29 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-11-05 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-11-12 | 2, 0, 0, 0, 0, 0, 0 | 2 |
-| 2026-11-19 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-11-26 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-12-03 | 0, 0, 0, 0, 0, 0, 0 | 0 |
-| 2026-12-10 | 0, 0, 4, 0, 0, 0, 0 | 4 |
-| 2026-12-17 | 0, 0, 0, 0, 0, 0, 0 | 0 |
+Partial months at the edges count only dates in the window. The current streak ends on the last complete UTC date.
 
-**Share of code bytes** in owned public repositories, excluding forks.
+| Month (UTC) | Contributions | Cumulative |
+| --- | ---: | ---: |
+| Dec 2025 | 0 | 0 |
+| Jan 2026 | 0 | 0 |
+| Feb 2026 | 0 | 0 |
+| Mar 2026 | 0 | 0 |
+| Apr 2026 | 0 | 0 |
+| May 2026 | 0 | 0 |
+| Jun 2026 | 0 | 0 |
+| Jul 2026 | 0 | 0 |
+| Aug 2026 | 0 | 0 |
+| Sep 2026 | 1 | 1 |
+| Oct 2026 | 0 | 1 |
+| Nov 2026 | 3 | 4 |
+| Dec 2026 | 51 | 55 |
 
-- TypeScript — 59.8%
-- C++ — 29.9%
-- Python — 5.1%
-- CSS — 2.0%
-- JavaScript — 1.5%
-- Other — 1.7%
+| First date (UTC) | Daily counts in date order |
+| --- | --- |
+| 2025-12-24 | 0, 0, 0, 0, 0, 0, 0 |
+| 2025-12-31 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-07 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-14 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-21 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-28 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-04 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-11 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-18 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-25 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-04 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-11 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-18 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-25 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-01 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-08 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-15 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-22 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-29 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-06 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-13 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-20 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-27 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-03 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-10 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-17 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-24 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-01 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-08 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-15 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-22 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-29 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-05 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-12 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-19 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-26 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-02 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-09 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-16 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-23 | 0, 0, 1, 0, 0, 0, 0 |
+| 2026-09-30 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-07 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-14 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-21 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-28 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-04 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-11 | 0, 3, 0, 0, 0, 0, 0 |
+| 2026-11-18 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-25 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-12-02 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-12-09 | 0, 0, 0, 5, 4, 0, 3 |
+| 2026-12-16 | 1, 4, 3, 9, 6, 9, 6 |
+| 2026-12-23 | 1 |
 
 </details>
 
-Last successful refresh on 24 Dec 2026 at 10:49:05 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
+Last successful refresh on 24 Dec 2026 at 12:09:15 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
 
 <!-- activity:end -->
 
 <img width="100%" src="assets/footer.svg" alt="">
 
-**Midnight Engineering** · [Raghav Sharma on GitHub](https://github.com/bhardwajraghav127-cloud) · [Back to projects](#featured-projects)
+**Raghav Sharma** · [Raghav Sharma on GitHub](https://github.com/bhardwajraghav127-cloud) · [Back to projects](#featured-projects)

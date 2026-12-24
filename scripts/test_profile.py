@@ -2,7 +2,9 @@
 
 import json
 import re
-from datetime import UTC, datetime
+from contextlib import redirect_stderr
+from datetime import UTC, date, datetime, timedelta
+from io import StringIO
 from itertools import pairwise, product
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,58 +13,52 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from artwork import ROOT, flagship, footer, hero, project
-from collect import LOGIN, aggregate, fetch
-from render import END, FILES, START, build, distribution, install
+from collect import CATEGORIES, DAYS, LOGIN, PublicCalendar, aggregate, fetch, fetch_public, window
+from render import END, FILES, START, build, distribution, grid, install, metrics, monthly_values
 from router import BOARD, shortest_path
 
-STAMP = datetime(2001, 3, 26, 3, 23, tzinfo=UTC)
+STAMP = datetime(2001, 3, 1, 3, 23, tzinfo=UTC)
 PUBLIC = {"visibility": "PUBLIC", "isPrivate": False}
-HIDDEN = {"visibility": "PRIVATE", "isPrivate": True}
 
 
 def connection(values, key="nodes"):
     return {key: values, "pageInfo": {"hasNextPage": False}}
 
 
-def group(repo):
-    entries = [
-        {"occurredAt": "2001-01-01T00:00:00Z", "isRestricted": False, "commitCount": 2},
-        {"occurredAt": "2001-03-25T23:59:59Z", "isRestricted": False, "commitCount": 3},
-        {
-            "occurredAt": "2001-01-01T04:00:00Z",
-            "isRestricted": True,
-            "commitCount": 120,
-        },
-    ]
-    return {"repository": repo, "contributions": connection(entries)}
+def official():
+    dates = window(STAMP.date() - timedelta(days=DAYS))
+    return dict(zip(dates, [2] + [0] * (DAYS - 3) + [1, 3], strict=True))
 
 
 def example():
     def langs(repo, name, fork=False):
         return {
-            **repo,
-            "isFork": fork,
+            **repo, "isFork": fork,
             "languages": connection([{"size": 7, "node": {"name": name}}], "edges"),
         }
+    days = [{"date": str(day), "contributionCount": n,
+             "contributionLevel": "FIRST_QUARTILE" if n else "NONE"} for day, n in official().items()]
+    weeks = [{"contributionDays": days[i:i+7]} for i in range(0, DAYS, 7)]
+    return {"data": {"user": {
+        "login": LOGIN,
+        "contributionsCollection": {
+            "contributionCalendar": {"totalContributions": 6, "weeks": weeks},
+            **dict.fromkeys(CATEGORIES.values(), 0),
+            "totalCommitContributions": 3,
+            "totalPullRequestContributions": 2,
+            "restrictedContributionsCount": 1,
+        },
+        "repositories": connection([
+            langs(PUBLIC, "Python"),
+            langs({"visibility": "PRIVATE", "isPrivate": True}, "Rust"),
+            langs(PUBLIC, "Kotlin", True),
+            langs(PUBLIC, "<script>"),
+        ]),
+    }}}
 
-    return {
-        "data": {
-            "user": {
-                "login": LOGIN,
-                "contributionsCollection": {
-                    "commitContributionsByRepository": [group(PUBLIC), group(HIDDEN)]
-                },
-                "repositories": connection(
-                    [
-                        langs(PUBLIC, "Python"),
-                        langs(HIDDEN, "Rust"),
-                        langs(PUBLIC, "Kotlin", True),
-                        langs(PUBLIC, "<script>"),
-                    ]
-                ),
-            }
-        }
-    }
+
+def example_snapshot():
+    return aggregate(example(), STAMP, official())
 
 
 def distance(board):
@@ -171,10 +167,57 @@ class RouterTests(TestCase):
 
 
 class DataTests(TestCase):
-    def test_fetch_requests_the_closed_utc_window(self):
+    def test_357_of_365_cross_year_calendar_recovers_eight_nonzero_days(self):
+        first, last = date(2025, 12, 24), date(2026, 12, 23)
+        expected = window(first)
+        missing = [date(2025, 12, day) for day in range(24, 32)]
+
+        def calendar(days):
+            parser = PublicCalendar()
+            for day in days:
+                parser.feed(
+                    f'<td class="ContributionCalendar-day" data-date="{day}" '
+                    f'data-count="{5 if day in missing else 1}"></td>'
+                )
+            return parser
+
+        main = calendar([day for day in expected if day.year == 2026])
+        self.assertEqual(len(main.cells), 357)
+        output = StringIO()
+        with patch("collect.request_public_calendar", side_effect=[main, calendar(missing)]) as request, redirect_stderr(output):
+            counts = fetch_public(first, last)
+        self.assertEqual(set(counts), set(expected))
+        self.assertEqual(sum(counts.values()), 357 + 8 * 5)
+        self.assertEqual(request.call_args_list[0].args, (first, last))
+        self.assertEqual(request.call_args_list[1].args, (first, date(2025, 12, 31)))
+        self.assertIn("357/365", output.getvalue())
+        for day in missing:
+            self.assertIn(str(day), output.getvalue())
+
+        # A partial retry is an error, even when all returned counts are zero.
+        with patch("collect.request_public_calendar", side_effect=[main, calendar(missing[:-1])]), redirect_stderr(StringIO()):
+            with self.assertRaisesRegex(ValueError, "Missing dates: 2025-12-31"):
+                fetch_public(first, last)
+
+        # Overlapping dates must agree, including dates outside the missing year.
+        inconsistent = calendar(missing + [date(2026, 1, 1)])
+        inconsistent.cells[date(2026, 1, 1)] = ("9", None)
+        with patch("collect.request_public_calendar", side_effect=[main, inconsistent]), redirect_stderr(StringIO()):
+            with self.assertRaisesRegex(ValueError, "counts changed between range requests"):
+                fetch_public(first, last)
+
+    def test_complete_public_calendar_needs_no_additional_requests(self):
+        parser = PublicCalendar()
+        parser.cells = {day: (str(n), None) for day, n in official().items()}
+        with patch("collect.request_public_calendar", return_value=parser) as request:
+            self.assertEqual(fetch_public(date(2000, 3, 1), date(2001, 2, 28)), official())
+            request.assert_called_once()
+
+    def test_authenticated_request_and_anonymous_reconciliation(self):
         with (
             patch("collect.datetime", wraps=datetime) as clock,
             patch("collect.HTTPSConnection") as connection,
+            patch("collect.fetch_public", return_value=official()) as verify_public,
             patch.dict("os.environ", GITHUB_TOKEN="fixture-only"),
         ):
             clock.now.return_value = STAMP
@@ -182,142 +225,159 @@ class DataTests(TestCase):
             reply = client.getresponse.return_value
             reply.status = 200
             reply.read.return_value = json.dumps(example()).encode()
-            self.assertEqual(fetch(), aggregate(example(), STAMP))
+            self.assertEqual(fetch(), example_snapshot())
             method, path, body, headers = client.request.call_args.args
             self.assertEqual((method, path), ("POST", "/graphql"))
             self.assertEqual(headers["Authorization"], "Bearer fixture-only")
-            self.assertEqual(
-                json.loads(body)["variables"],
-                {"login": LOGIN, "from": "2001-01-01T00:00:00Z", "to": "2001-03-25T23:59:59Z"},
-            )
+            self.assertEqual(json.loads(body)["variables"], {
+                "login": LOGIN, "from": "2000-03-01T00:00:00Z", "to": "2001-02-28T23:59:59Z",
+            })
+            verify_public.assert_called_once_with(date(2000, 3, 1), date(2001, 2, 28))
             client.close.assert_called_once()
 
-    def test_only_allowed_fields(self):
-        data = aggregate(example(), STAMP)
-        self.assertEqual(
-            data,
-            {
-                "counts": [2] + [0] * 82 + [3],
-                "start": "2001-01-01",
-                "observed": "2001-03-26T03:23:00Z",
-                "bytes": {"Other": 7, "Python": 7},
-            },
-        )
+    def test_public_parser_supports_tooltips_and_requires_all_days(self):
+        parser = PublicCalendar()
+        html = ['<td class="ContributionCalendar-day"></td>',
+                '<td class="ContributionCalendar-day" data-date=""></td>']
+        for i, (day, n) in enumerate(official().items()):
+            shown = "No" if n == 0 else str(n)
+            html.append(f'<td class="ContributionCalendar-day" data-date="{day}" id="d{i}"></td>'
+                        f'<tool-tip for="d{i}">{shown} {"contribution" if n == 1 else "contributions"} on test date</tool-tip>')
+        parser.feed("".join(html))
+        self.assertEqual(parser.counts(date(2000, 3, 1)), official())
+        with self.assertRaisesRegex(ValueError, "364/365 required dates"):
+            parser.counts(date(2000, 2, 29))
+        parser.tips.pop("d0")
+        with self.assertRaisesRegex(ValueError, "no readable exact count"):
+            parser.counts(date(2000, 3, 1))
+
+    def test_boundaries_allow_only_empty_graphql_week_padding(self):
+        response = example()
+        calendar = response["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+        pad = {"date": "2000-02-29", "contributionCount": 0, "contributionLevel": "NONE"}
+        calendar["weeks"][0]["contributionDays"].insert(0, pad)
+        self.assertEqual(aggregate(response, STAMP, official()), example_snapshot())
+        pad.update(contributionCount=1, contributionLevel="FIRST_QUARTILE")
+        with self.assertRaisesRegex(ValueError, "outside the requested UTC window"):
+            aggregate(response, STAMP, official())
+
+    def test_authenticated_only_activity_and_shifted_counts_are_rejected(self):
+        counts = official()
+        first, second, *_ = counts
+        counts[first] -= 1
+        with self.assertRaisesRegex(ValueError, "authenticated view exceeds the public view"):
+            aggregate(example(), STAMP, counts)
+        counts[second] += 1  # Equal totals must still fail if dates differ.
+        with self.assertRaisesRegex(ValueError, "Calendar mismatch"):
+            aggregate(example(), STAMP, counts)
+
+    def test_graphql_permission_errors_do_not_print_response_details(self):
+        with (
+            patch("collect.HTTPSConnection") as connection,
+            patch("collect.fetch_public") as public,
+            patch.dict("os.environ", GITHUB_TOKEN="fixture-only"),
+        ):
+            reply = connection.return_value.getresponse.return_value
+            reply.getheader.return_value = None
+            reply.status = 401
+            with self.assertRaisesRegex(ValueError, "HTTP 401.*Authentication"):
+                fetch()
+            reply.status = 200
+            reply.read.return_value = json.dumps({
+                "errors": [{"type": "FORBIDDEN", "message": "Resource not accessible by integration: response-only detail"}],
+            }).encode()
+            with self.assertRaisesRegex(ValueError, "denied access") as error:
+                fetch()
+            self.assertNotIn("response-only detail", str(error.exception))
+            self.assertNotIn("fixture-only", str(error.exception))
+            public.assert_not_called()
+
+    def test_total_types_and_private_filters(self):
+        data = example_snapshot()
+        self.assertEqual(data["total"], 6)
+        self.assertEqual(data["categories"]["commits"], 3)
+        self.assertEqual(data["restricted"], 1)
+        self.assertEqual(data["bytes"], {"Other": 7, "Python": 7})
         self.assertNotIn("script", json.dumps(build(data)))
+        result = example()
+        result["data"]["user"]["contributionsCollection"]["totalCommitContributions"] = 6
+        sanitized = aggregate(result, STAMP, official())
+        self.assertEqual(sanitized["total"], 6)
+        self.assertTrue(all(n is None for n in sanitized["categories"].values()))
 
-    def test_partial_pages(self):
-        for target in (
-            "repositories",
-            "languages",
-            "contributions",
-            "cutoff",
-            "errors",
-            "identity",
-        ):
-            res = example()
-            user = res["data"]["user"]
-            groups = user["contributionsCollection"]["commitContributionsByRepository"]
-            if target == "cutoff":
-                groups.extend([group(PUBLIC)] * 98)
-            elif target == "errors":
-                res["errors"] = [{"message": "incomplete"}]
-            elif target == "identity":
-                user["login"] = "different"
-            else:
-                conn = {
-                    "repositories": user["repositories"],
-                    "languages": user["repositories"]["nodes"][0]["languages"],
-                    "contributions": groups[0]["contributions"],
-                }[target]
-                conn["pageInfo"]["hasNextPage"] = True
-            with self.assertRaises(ValueError):
-                aggregate(res, STAMP)
+    def test_partial_errors_dates_and_public_comparison(self):
+        for fault in ("repos", "languages", "errors", "identity", "missing day", "duplicate", "wrong total", "public mismatch"):
+            with self.subTest(fault=fault):
+                res, public = example(), official()
+                user = res["data"]["user"]
+                cal = user["contributionsCollection"]["contributionCalendar"]
+                days = cal["weeks"][0]["contributionDays"]
+                if fault == "repos":
+                    user["repositories"]["pageInfo"]["hasNextPage"] = True
+                elif fault == "languages":
+                    user["repositories"]["nodes"][0]["languages"]["pageInfo"]["hasNextPage"] = True
+                elif fault == "errors":
+                    res["errors"] = [{"message": "partial result"}]
+                elif fault == "identity":
+                    user["login"] = "other"
+                elif fault == "missing day":
+                    days.pop()
+                elif fault == "duplicate":
+                    days.append(days[0])
+                elif fault == "wrong total":
+                    cal["totalContributions"] += 1
+                else:
+                    public[next(iter(public))] += 1
+                with self.assertRaises(ValueError):
+                    aggregate(res, STAMP, public)
 
-    def test_filters_internal_and_inconsistent_visibility(self):
-        for repo in (
-            {"visibility": "INTERNAL", "isPrivate": False},
-            {"visibility": "PUBLIC", "isPrivate": True},
-        ):
-            res = example()
-            res["data"]["user"]["contributionsCollection"][
-                "commitContributionsByRepository"
-            ] = [group(repo)]
-            self.assertEqual(sum(aggregate(res, STAMP)["counts"]), 0)
+    def test_streaks_and_leap_window(self):
+        self.assertEqual(metrics([2, 1, 4, 0, 2, 1]), (2, 3, 5, 4, 2))
+        self.assertEqual(metrics([1, 0]), (0, 1, 1, 1, 1))
+        self.assertEqual(metrics([0, 0]), (0, 0, 0, 0, None))
+        self.assertIn(date(2000, 2, 29), window(date(2000, 1, 1)))
+        leap = {**example_snapshot(), "start": "2000-01-01", "observed": "2000-12-31T03:23:00Z"}
+        days = list(grid(leap))
+        self.assertEqual(len(days), DAYS)
+        self.assertEqual(days[-1][0], date(2000, 12, 30))
+        self.assertTrue(51 <= days[-1][3] <= 52)
+        self.assertEqual(sum(n for _, n in monthly_values(leap)), leap["total"])
 
-    def test_render_and_fallback(self):
+    def test_render_preserves_previous_snapshot_after_failure_and_noop(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "assets").mkdir()
             readme = root / "README.md"
             readme.write_text("before" + START + END + "after")
-            data = aggregate(example(), STAMP)
+            data = example_snapshot()
             install(data, root)
             original = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
             self.assertEqual(len(original), 1 + len(FILES))
-            self.assertIn("26 Mar 2001 at 03:23:00 UTC", readme.read_text())
-            for bad in (
-                {"counts": [1]},
-                {"bytes": {"<script>": 1}},
-                {"observed": "bad"},
-                {"counts": [True] * 84},
-                {"extra": ""},
-            ):
+            self.assertIn("01 Mar 2001 at 03:23:00 UTC", readme.read_text())
+            install({**data, "observed": "2001-03-01T04:23:00Z"}, root)
+            for bad in ({"counts": [1]}, {"bytes": {"<script>": 1}}, {"observed": "bad"},
+                        {"counts": [True] * DAYS}, {"total": 99}, {"extra": ""}):
                 with self.assertRaises(ValueError):
                     install({**data, **bad}, root)
-            with (
-                patch("collect.HTTPSConnection") as conn,
-                patch.dict("os.environ", GITHUB_TOKEN="test"),
-            ):
+            with patch("collect.HTTPSConnection") as conn, patch.dict("os.environ", GITHUB_TOKEN="test"):
                 conn.return_value.getresponse.return_value.status = 503
                 with self.assertRaises(ValueError):
                     install(fetch(), root)
                 conn.return_value.close.assert_called_once()
-            self.assertEqual(
-                original, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
-            )
-            install({**data, "counts": [0] * 84, "bytes": {}}, root)
-            self.assertIn("**0 public commit contributions**", readme.read_text())
-            self.assertIn("26 Mar 2001 at 03:23:00 UTC", readme.read_text())
-            self.assertNotIn("<animate", (root / "assets" / "snake.svg").read_text())
+            self.assertEqual(original, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
             self.assertTrue(readme.read_text().startswith("before" + START))
             self.assertTrue(readme.read_text().endswith(END + "after"))
 
-    def test_language_denominator(self):
-        data = aggregate(example(), STAMP)
-        data["bytes"] = {
-            name: i
-            for i, name in enumerate(
-                ("Rust", "C", "Java", "Python", "Go", "SQL", "HTML", "Other"), 1
-            )
-        }
-        shares = distribution(data)
-        self.assertAlmostEqual(sum(n for _, n in shares), 1)
-        self.assertEqual(shares[-1], ("Other", 11 / 36))
-
-    def test_accessible_values(self):
-        data = aggregate(example(), STAMP)
-        _, md = build(data)
-        self.assertIn("| 2001-01-01 | 2, 0, 0, 0, 0, 0, 0 | 2 |", md)
-        self.assertIn("| 2001-03-19 | 0, 0, 0, 0, 0, 0, 3 | 3 |", md)
-        self.assertIn("Python — 50.0%", md)
-        self.assertEqual(md.count("<details>"), md.count("</details>"))
-        self.assertNotIn("Daily counts", build({**data, "counts": [0] * 84})[1])
-        self.assertNotIn("Share of code bytes", build({**data, "bytes": {}})[1])
-
-    def test_confirmed_empty_and_independent_language_data(self):
-        data = aggregate(example(), STAMP)
-        figures, md = build({**data, "counts": [0] * 84, "bytes": {}})
-        self.assertEqual(set(figures), set(FILES))
-        self.assertEqual(figures["calendar"].count('fill="#213b55"'), 85)
-        self.assertIn("**0 public commit contributions**", md)
-        self.assertIn("Last successful refresh", md)
-        self.assertIn("GitHub returned no language bytes", md)
-        self.assertIn("assets/calendar.svg", md)
-        self.assertNotIn("assets/terrain.svg", md)
-        self.assertNotIn("assets/snake.svg", md)
-        self.assertNotIn("assets/languages.svg", md)
-        self.assertIn("assets/languages.svg", build({**data, "counts": [0] * 84})[1])
-        self.assertIn("assets/terrain.svg", build({**data, "bytes": {}})[1])
+    def test_zero_calendar_and_language_denominator(self):
+        data = example_snapshot()
+        data["bytes"] = dict(zip(("Rust", "C", "Java", "Python", "Go", "SQL", "HTML", "Other"), range(1, 9)))
+        self.assertAlmostEqual(sum(n for _, n in distribution(data)), 1)
+        self.assertEqual(distribution(data)[-1], ("Other", 11 / 36))
+        figures, md = build({**data, "counts": [0] * DAYS, "levels": [0] * DAYS, "total": 0,
+                             "categories": dict.fromkeys(CATEGORIES, 0), "restricted": None, "bytes": {}})
+        self.assertIn("Annual contributions: **0**", md)
+        self.assertIn("no language bytes", md)
+        self.assertNotIn("<animate", figures["snake"])
 
 
 class ArtworkTests(TestCase):
@@ -337,7 +397,7 @@ class ArtworkTests(TestCase):
             safe_svg(path.read_text())
 
     def test_generated_drawings(self):
-        figures, md = build(aggregate(example(), STAMP))
+        figures, md = build(example_snapshot())
         for name, doc in figures.items():
             safe_svg(doc)
             self.assertIn(f"assets/{name}.svg", md)
