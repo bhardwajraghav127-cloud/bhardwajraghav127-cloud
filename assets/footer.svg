@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="64" viewBox="0 0 1000 64" role="img" aria-labelledby="t d">
+<title id="t">End of profile</title>
+<desc id="d">Two traces meet at a small signal.</desc>
+<defs>
+<linearGradient id="base" x2=".9" y2=".55"><stop stop-color="#07111f"/><stop offset="1" stop-color="#0c1a2b"/></linearGradient>
+<linearGradient id="trace"><stop stop-color="#277baf"/><stop offset=".5" stop-color="#62fffd"/><stop offset="1" stop-color="#6687ff"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#31f9ff" stop-opacity=".55"/><stop offset="1" stop-color="#07c8ff" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#67c7ec" opacity=".23"/></pattern>
+<clipPath id="edge"><rect width="1000" height="64" rx="12"/></clipPath>
+
+</defs>
+<g clip-path="url(#edge)">
+<rect width="1000" height="64" fill="url(#base)"/>
+<path d="M0 27H448L464 43H490L512 21H533L549 37H1000" stroke="url(#trace)" stroke-width="2" opacity="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 37H443L459 53H494L516 31H529L545 47H1000" stroke="#205379" stroke-width="1.4" opacity="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="490" cy="43" r="4" fill="#42e8f5" opacity="1"/><circle cx="512" cy="21" r="4" fill="#42e8f5" opacity="1"/>
+</g></svg>

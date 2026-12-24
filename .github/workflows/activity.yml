@@ -1,0 +1,85 @@
+name: Refresh public charts
+"on":
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: public-profile-charts
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'bhardwajraghav127-cloud/bhardwajraghav127-cloud' && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      snapshot: ${{ steps.read.outputs.snapshot }}
+    steps:
+      - name: Fetch the triggering revision without credentials
+        run: |
+          set -euo pipefail
+          git init --quiet
+          git fetch --quiet --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Run offline checks
+        run: python3 -B -m unittest discover -s scripts
+      - name: Read public observations
+        id: read
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          snapshot="$(python3 -B scripts/collect.py)"
+          printf 'snapshot=%s\n' "$snapshot" >> "$GITHUB_OUTPUT"
+
+  update:
+    needs: observe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch the same immutable revision
+        run: |
+          set -euo pipefail
+          git init --quiet
+          git fetch --quiet --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Render and check the change set
+        env:
+          SNAPSHOT: ${{ needs.observe.outputs.snapshot }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$SNAPSHOT" | python3 -B scripts/render.py
+          python3 -B -m unittest discover -s scripts
+          git add -A -- README.md assets
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              README.md|assets/calendar.svg|assets/terrain.svg|assets/languages.svg|assets/snake.svg|assets/snake-still.svg) ;;
+              *) exit 1 ;;
+            esac
+          done < <(git diff --cached --no-renames --name-only -z)
+          git diff --cached --check
+      - name: Save the verified snapshot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet -m "Refresh public profile charts"
+          askpass="$(mktemp "$RUNNER_TEMP/askpass.XXXXXX")"
+          trap 'rm -f "$askpass"' EXIT
+          printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$GITHUB_TOKEN"' > "$askpass"
+          chmod 700 "$askpass"
+          GIT_TERMINAL_PROMPT=0 GIT_ASKPASS="$askpass" git -c credential.helper= \
+            -c http.followRedirects=false push \
+            "https://x-access-token@github.com/$GITHUB_REPOSITORY.git" "HEAD:$GITHUB_REF"
