@@ -339,11 +339,12 @@ class DataTests(TestCase):
     def test_stats_use_one_live_badge_and_five_themed_tiles(self):
         figures, _ = build(example_snapshot())
         markup = stats_markdown()
-        self.assertEqual(markup.count(f"username={LOGIN}&amp;"), 2)
+        self.assertEqual(markup.count(f"username={LOGIN}&amp;"), 4)
         self.assertIn('style=flat-square&amp;color=087488"><img', markup)
         self.assertIn('align="middle" src="https://komarev.com/ghpvc/', markup)
         self.assertIn('style=flat-square&amp;color=246c82" alt=', markup)
-        self.assertEqual(markup.count('<img width="92" height="20" align="middle"'), 6)
+        self.assertEqual(markup.count('<img width="138" height="30" align="middle"'), 6)
+        self.assertEqual(markup.count('width="92" height="20" srcset='), 12)
         for slug, title, _ in STAT_TILES:
             for suffix, color in (("", "#246c82"), ("-light", "#087488")):
                 name = f"stat-{slug}{suffix}"
@@ -351,6 +352,7 @@ class DataTests(TestCase):
                 safe_svg(figures[name])
                 self.assertIn(f'<title id="t">{title}</title>', figures[name])
                 self.assertIn(f'fill="{color}"', figures[name])
+                self.assertIn('width="138" height="30"', figures[name])
                 self.assertIn('viewBox="0 0 92 20"', figures[name])
                 self.assertIn('fill="#555"', figures[name])
 

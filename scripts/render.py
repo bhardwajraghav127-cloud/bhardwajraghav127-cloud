@@ -225,7 +225,8 @@ STAT_TILES = (
     ("streak", "Current streak", "Streak (days)"),
     ("stars", "Total stars earned", "Stars earned"),
 )
-BADGE_WIDTH, BADGE_HEIGHT = 92, 20
+BADGE_WIDTH, BADGE_HEIGHT = 138, 30
+BADGE_NARROW = "(max-width: 540px)"
 DARK_BADGE, LIGHT_BADGE = "#246c82", "#087488"
 COUNTER_URL = (
     "https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud"
@@ -238,11 +239,11 @@ def stats_tile(title, value, caption, light=False):
     accent = LIGHT_BADGE if light else DARK_BADGE
     count = show(value) if value is not None else "N/A"
     count_size = min(10, 22 / (len(count) * 0.65))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" viewBox="0 0 {BADGE_WIDTH} {BADGE_HEIGHT}" role="img" aria-labelledby="t d">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" viewBox="0 0 92 20" role="img" aria-labelledby="t d">
 <title id="t">{title}</title>
 <desc id="d">{title}: {show(value)}</desc>
-<rect width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" fill="{accent}"/>
-<rect width="65" height="{BADGE_HEIGHT}" fill="#555"/>
+<rect width="92" height="20" fill="{accent}"/>
+<rect width="65" height="20" fill="#555"/>
 <g font-family="Verdana,Geneva,sans-serif" fill="#fff" text-anchor="middle">
 <text x="32.5" y="14" font-size="9">{caption}</text>
 <text x="78.5" y="14" font-size="{count_size:.1f}">{count}</text>
@@ -254,7 +255,10 @@ def stats_tile(title, value, caption, light=False):
 def stats_markdown():
     def image(dark, light, alt):
         return (
-            f'<picture><source media="(prefers-color-scheme: light)" srcset="{light}">'
+            '<picture>'
+            f'<source media="{BADGE_NARROW} and (prefers-color-scheme: light)" width="92" height="20" srcset="{light}">'
+            f'<source media="{BADGE_NARROW}" width="92" height="20" srcset="{dark}">'
+            f'<source media="(prefers-color-scheme: light)" srcset="{light}">'
             f'<img width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" align="middle" '
             f'src="{dark}" alt="{alt}"></picture>'
         )
