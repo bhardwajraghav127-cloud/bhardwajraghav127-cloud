@@ -205,7 +205,7 @@ Partial months at the edges count only dates in the window. The current streak e
 
 </details>
 
-Last successful refresh on 24 Dec 2026 at 13:14:34 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
+Last successful refresh on 24 Dec 2026 at 13:27:17 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
 
 <!-- activity:end -->
 
