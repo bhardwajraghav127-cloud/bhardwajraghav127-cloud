@@ -268,7 +268,7 @@ def stats_markdown():
     images.extend(image(f"assets/stat-{slug}.svg", f"assets/stat-{slug}-light.svg", title)
                   for slug, title, _ in STAT_TILES)
     def row(tiles):
-        return '<p align="center">\n' + "&nbsp;".join(tiles) + "\n</p>"
+        return '<p align="left">\n' + "&nbsp;".join(tiles) + "\n</p>"
 
     return row(images[:3]) + "\n\n" + row(images[3:])
 
