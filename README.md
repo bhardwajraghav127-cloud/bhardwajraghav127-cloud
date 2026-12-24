@@ -1,6 +1,6 @@
 <h1><picture>
   <source media="(prefers-reduced-motion: no-preference)" srcset="assets/hero.svg">
-  <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Midnight Engineering">
+  <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Engineering">
 </picture></h1>
 
 <p>
