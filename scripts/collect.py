@@ -380,10 +380,10 @@ def parse_profile_views(badge):
     try:
         root = ET.fromstring(badge)
         require(root.tag.rsplit("}", 1)[-1] == "svg")
-        values = [node.text.strip() for node in root.iter()
-                  if node.text and re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)", node.text.strip(), re.ASCII)]
+        values = {int(node.text.strip().replace(",", "")) for node in root.iter()
+                  if node.text and re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)", node.text.strip(), re.ASCII)}
         require(len(values) == 1)
-        return number(int(values[0].replace(",", "")))
+        return number(values.pop())
     except (ET.ParseError, TypeError, ValueError):
         raise CollectionError("The approximate profile view counter returned an unreadable SVG value.") from None
 

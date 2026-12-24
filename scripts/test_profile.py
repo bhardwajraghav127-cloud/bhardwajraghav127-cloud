@@ -267,6 +267,8 @@ class DataTests(TestCase):
 
     def test_profile_counter_requires_one_numeric_svg_value(self):
         self.assertEqual(parse_profile_views(b'<svg><text>12,345</text></svg>'), 12345)
+        self.assertEqual(parse_profile_views(
+            b'<svg><text>Profile views</text><text>12,345</text><text>12,345</text></svg>'), 12345)
         for bad in (b"not svg", b"<svg><text>12</text><text>13</text></svg>", b"<svg><text>unknown</text></svg>"):
             with self.assertRaises(ValueError):
                 parse_profile_views(bad)
