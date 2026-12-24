@@ -13,8 +13,8 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 from artwork import ROOT, flagship, footer, hero, project
-from collect import CATEGORIES, DAYS, LOGIN, PublicCalendar, aggregate, fetch, fetch_public, parse_profile_views, window
-from render import END, FILES, START, STATS_END, STATS_START, build, distribution, grid, install, metrics, monthly_values, stats_panel
+from collect import CATEGORIES, DAYS, LOGIN, PublicCalendar, aggregate, fetch, fetch_public, window
+from render import END, FILES, START, STATS_END, STATS_START, build, distribution, grid, install, metrics, monthly_values, STAT_TILES, stats_markdown
 from router import BOARD, shortest_path
 
 STAMP = datetime(2001, 3, 1, 3, 23, tzinfo=UTC)
@@ -244,7 +244,6 @@ class DataTests(TestCase):
         second_page["data"]["user"]["repositories"]["nodes"] = second_page["data"]["user"]["repositories"]["nodes"][2:]
         replies = [
             json.dumps(first_page).encode(), json.dumps(second_page).encode(),
-            b'<svg xmlns="http://www.w3.org/2000/svg"><text>1234</text></svg>',
         ]
         with (
             patch("collect.datetime", wraps=datetime) as clock,
@@ -259,19 +258,11 @@ class DataTests(TestCase):
             reply.read.side_effect = replies
             result = fetch()
             self.assertEqual(result["stars"], 7)
-            self.assertEqual(result["profile_views"], 1234)
+            self.assertEqual(client.request.call_count, 2)
             first_body = json.loads(client.request.call_args_list[0].args[2])
             next_body = json.loads(client.request.call_args_list[1].args[2])
             self.assertIsNone(first_body["variables"]["after"])
             self.assertEqual(next_body["variables"]["after"], "cursor-one")
-
-    def test_profile_counter_requires_one_numeric_svg_value(self):
-        self.assertEqual(parse_profile_views(b'<svg><text>12,345</text></svg>'), 12345)
-        self.assertEqual(parse_profile_views(
-            b'<svg><text>Profile views</text><text>12,345</text><text>12,345</text></svg>'), 12345)
-        for bad in (b"not svg", b"<svg><text>12</text><text>13</text></svg>", b"<svg><text>unknown</text></svg>"):
-            with self.assertRaises(ValueError):
-                parse_profile_views(bad)
 
     def test_public_parser_supports_tooltips_and_requires_all_days(self):
         parser = PublicCalendar()
@@ -345,26 +336,26 @@ class DataTests(TestCase):
         self.assertEqual(sanitized["total"], 6)
         self.assertTrue(all(n is None for n in sanitized["categories"].values()))
 
-    def test_profile_stats_panel_has_exact_six_metrics_and_theme_variants(self):
-        dark = stats_panel((None, 11, 3, 6, 2, 7))
-        light = stats_panel((None, 11, 3, 6, 2, 7), True)
-        for content in (dark, light):
-            safe_svg(content)
-            self.assertEqual(content.count('fill="#12344a"' if content is dark else 'fill="#e7f5f8"'), 6)
-            self.assertEqual(content.count('fill="#0e1e31"'), 6 if content is dark else 0)
-            for title in ("Profile views · approx.", "Followers", "Public repositories",
-                          "Annual contributions", "Current streak", "Total stars earned"):
-                self.assertIn(title, content)
-        self.assertIn("Unavailable", dark)
-        self.assertIn("#102338", light)
+    def test_stats_use_one_live_badge_and_five_themed_tiles(self):
+        figures, _ = build(example_snapshot())
+        markup = stats_markdown()
+        self.assertEqual(markup.count("https://komarev.com/ghpvc/"), 1)
+        self.assertIn(f"username={LOGIN}&amp;", markup)
+        self.assertEqual(markup.count('<img width="31%"'), 6)
+        for slug, title, _ in STAT_TILES:
+            for suffix, color in (("", "#0e1e31"), ("-light", "#ffffff")):
+                name = f"stat-{slug}{suffix}"
+                self.assertIn(f"assets/{name}.svg", markup)
+                safe_svg(figures[name])
+                self.assertIn(f'<title id="t">{title}</title>', figures[name])
+                self.assertIn(f'fill="{color}"', figures[name])
 
     def test_historical_snapshot_keeps_unobserved_profile_metrics_unavailable(self):
-        data = {**example_snapshot(), "followers": None, "public_repositories": None,
-                "stars": None, "profile_views": None}
+        data = {**example_snapshot(), "followers": None, "public_repositories": None, "stars": None}
         figures, _ = build(data)
-        panel = figures["profile-stats"]
-        self.assertEqual(panel.count("Unavailable"), 4)
-        self.assertIn("Annual contributions", panel)
+        for slug in ("followers", "repositories", "stars"):
+            self.assertIn("Unavailable", figures[f"stat-{slug}"])
+        self.assertNotIn("Unavailable", figures["stat-contributions"])
 
     def test_partial_errors_dates_and_public_comparison(self):
         for fault in ("repos", "languages", "errors", "identity", "missing day", "duplicate", "wrong total", "public mismatch"):
@@ -413,7 +404,7 @@ class DataTests(TestCase):
             data = example_snapshot()
             install(data, root)
             original = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
-            self.assertEqual(len(original), 1 + len(FILES) + 2)
+            self.assertEqual(len(original), 1 + len(FILES) + 2 * len(STAT_TILES))
             self.assertIn("01 Mar 2001 at 03:23:00 UTC", readme.read_text())
             install({**data, "observed": "2001-03-01T04:23:00Z"}, root)
             for bad in ({"counts": [1]}, {"bytes": {"<script>": 1}}, {"observed": "bad"},

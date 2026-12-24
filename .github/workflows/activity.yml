@@ -59,10 +59,10 @@ jobs:
           set -euo pipefail
           printf '%s' "$SNAPSHOT" | python3 -B scripts/render.py
           python3 -B -m unittest discover -s scripts
-          git add -- README.md assets/overview.svg assets/calendar.svg assets/terrain.svg assets/monthly.svg assets/breakdown.svg assets/snake.svg assets/snake-still.svg assets/languages.svg assets/profile-stats.svg assets/profile-stats-light.svg
+          git add -- README.md assets/overview.svg assets/calendar.svg assets/terrain.svg assets/monthly.svg assets/breakdown.svg assets/snake.svg assets/snake-still.svg assets/languages.svg assets/stat-followers.svg assets/stat-followers-light.svg assets/stat-repositories.svg assets/stat-repositories-light.svg assets/stat-contributions.svg assets/stat-contributions-light.svg assets/stat-streak.svg assets/stat-streak-light.svg assets/stat-stars.svg assets/stat-stars-light.svg
           while IFS= read -r -d '' path; do
             case "$path" in
-              README.md|assets/overview.svg|assets/monthly.svg|assets/breakdown.svg|assets/calendar.svg|assets/terrain.svg|assets/languages.svg|assets/snake.svg|assets/snake-still.svg|assets/profile-stats.svg|assets/profile-stats-light.svg) ;;
+              README.md|assets/overview.svg|assets/monthly.svg|assets/breakdown.svg|assets/calendar.svg|assets/terrain.svg|assets/languages.svg|assets/snake.svg|assets/snake-still.svg|assets/stat-followers.svg|assets/stat-followers-light.svg|assets/stat-repositories.svg|assets/stat-repositories-light.svg|assets/stat-contributions.svg|assets/stat-contributions-light.svg|assets/stat-streak.svg|assets/stat-streak-light.svg|assets/stat-stars.svg|assets/stat-stars-light.svg) ;;
               *) exit 1 ;;
             esac
           done < <(git diff --cached --no-renames --name-only -z)

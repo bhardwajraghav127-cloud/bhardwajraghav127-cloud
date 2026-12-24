@@ -11,10 +11,17 @@
 
 <!-- profile-stats:start -->
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
-  <img width="100%" src="assets/profile-stats.svg" alt="GitHub profile statistics: approximate profile views, followers, public repositories, annual contributions, current contribution streak, and total stars earned.">
-</picture>
+<p>
+<img width="31%" src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+profile+views&amp;color=0b1d33&amp;style=for-the-badge" alt="Approximate GitHub profile page views, counted by Komarev">
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-followers-light.svg"><img width="31%" src="assets/stat-followers.svg" alt="Followers"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-repositories-light.svg"><img width="31%" src="assets/stat-repositories.svg" alt="Public repositories"></picture>
+</p>
+
+<p>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-contributions-light.svg"><img width="31%" src="assets/stat-contributions.svg" alt="Annual contributions"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-streak-light.svg"><img width="31%" src="assets/stat-streak.svg" alt="Current streak"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-stars-light.svg"><img width="31%" src="assets/stat-stars.svg" alt="Total stars earned"></picture>
+</p>
 
 <!-- profile-stats:end -->
 
@@ -205,14 +212,10 @@ Partial months at the edges count only dates in the window. The current streak e
 
 </details>
 
-Last successful refresh on 24 Dec 2026 at 13:27:17 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
+Last successful refresh on 24 Dec 2026 at 13:14:34 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
 
 <!-- activity:end -->
 
 <img width="100%" src="assets/footer.svg" alt="">
 
 **Raghav Sharma** · [Raghav Sharma on GitHub](https://github.com/bhardwajraghav127-cloud) · [Back to projects](#featured-projects)
-
-
-<img src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&label=Profile+views&color=0b1d33" width="1" height="1" alt="Approximate profile views" />
-

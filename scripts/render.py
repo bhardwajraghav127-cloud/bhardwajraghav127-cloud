@@ -218,54 +218,46 @@ def languages(rows):
     )
 
 
-def stats_panel(values, light=False):
-    """Six compact profile metrics, shared across GitHub's two color schemes."""
-    items = (
-        ("Profile views · approx.", values[0], "◉"),
-        ("Followers", values[1], "↗"),
-        ("Public repositories", values[2], "⌘"),
-        ("Annual contributions", values[3], "▦"),
-        ("Current streak", values[4], "↗"),
-        ("Total stars earned", values[5], "★"),
+STAT_TILES = (
+    ("followers", "Followers", "↗"),
+    ("repositories", "Public repositories", "⌘"),
+    ("contributions", "Annual contributions", "▦"),
+    ("streak", "Current streak", "↗"),
+    ("stars", "Total stars earned", "★"),
+)
+COUNTER_URL = (
+    "https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud"
+    "&amp;label=Approx.+profile+views&amp;color=0b1d33&amp;style=for-the-badge"
+)
+
+
+def stats_tile(title, value, icon, light=False):
+    surface, border, disc, ring, accent, muted, ink = (
+        ("#ffffff", "#c7d6e2", "#e7f5f8", "#74b8c5", "#087488", "#476176", "#102338")
+        if light else
+        ("#0e1e31", "#243e58", "#12344a", "#2c8397", CYAN, SOFT, PALE)
     )
-    p = []
-    for i, (title, value, icon) in enumerate(items):
-        col, row = i % 3, i // 3
-        x, y = 12 + col * 248, 12 + row * 100
-        p += [
-            f'<rect x="{x}" y="{y}" width="236" height="88" rx="11" fill="#0e1e31" stroke="#243e58"/>',
-            f'<circle cx="{x+31}" cy="{y+44}" r="17" fill="#12344a" stroke="#2c8397"/>',
-            label(x + 31, y + 50, icon, 14, CYAN, 700),
-            label(x + 58, y + 35, title, 15, SOFT, 550),
-            label(x + 58, y + 65, show(value), 21, PALE, 700, True),
-        ]
-    doc = svg(
-        "GitHub profile statistics",
-        "Six profile metrics in a compact three-column, two-row layout. Unverified values are marked unavailable. Profile views are approximate page hits from Komarev.",
-        212, "".join(p), width=760, radius=16,
+    content = (
+        f'<rect x="1" y="1" width="234" height="86" rx="11" fill="{surface}" stroke="{border}"/>'
+        f'<circle cx="31" cy="44" r="17" fill="{disc}" stroke="{ring}"/>'
+        + label(31, 50, icon, 14, accent, 700)
+        + label(58, 35, title, 15, muted, 550)
+        + label(58, 65, show(value), 21, ink, 700, True)
     )
-    if light:
-        doc = (doc.replace('<stop stop-color="#07111f"/><stop offset="1" stop-color="#0c1a2b"/>',
-                           '<stop stop-color="#f6f9fc"/><stop offset="1" stop-color="#eaf2f8"/>')
-               .replace('fill="#0e1e31" stroke="#243e58"', 'fill="#ffffff" stroke="#c7d6e2"')
-               .replace('fill="#12344a" stroke="#2c8397"', 'fill="#e7f5f8" stroke="#74b8c5"')
-               .replace(SOFT, "#476176").replace(PALE, "#102338"))
-    return doc
-
-
-def stats_markdown(data):
-    current = metrics(data["counts"])[0]
-    values = (
-        data["profile_views"], data["followers"], data["public_repositories"],
-        data["total"], current, data["stars"],
+    # The tile surface supplies its own background in both themes.
+    return svg(title, f"{title}: {show(value)}", 88, content, width=236, radius=12).replace(
+        '<rect width="236" height="88" fill="url(#base)"/>', ""
     )
-    # Whitelist values and encode display text only through label() in SVG.
-    return '''<picture>
-  <source media="(prefers-color-scheme: light)" srcset="assets/profile-stats-light.svg">
-  <img width="100%" src="assets/profile-stats.svg" alt="GitHub profile statistics: approximate profile views, followers, public repositories, annual contributions, current contribution streak, and total stars earned.">
-</picture>''', values
 
 
+def stats_markdown():
+    images = [f'<img width="31%" src="{COUNTER_URL}" alt="Approximate GitHub profile page views, counted by Komarev">']
+    for slug, title, _ in STAT_TILES:
+        images.append(
+            f'<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-{slug}-light.svg">'
+            f'<img width="31%" src="assets/stat-{slug}.svg" alt="{title}"></picture>'
+        )
+    return "<p>\n" + "\n".join(images[:3]) + "\n</p>\n\n<p>\n" + "\n".join(images[3:]) + "\n</p>"
 
 
 def build(data):
@@ -287,9 +279,11 @@ def build(data):
             "Language distribution", "No language bytes were returned for public repositories in scope.",
             115, label(44, 67, "No public language data in scope", 33),
         ),
-        "profile-stats": stats_panel((data["profile_views"], data["followers"], data["public_repositories"], data["total"], current, data["stars"])),
-        "profile-stats-light": stats_panel((data["profile_views"], data["followers"], data["public_repositories"], data["total"], current, data["stars"]), True),
     }
+    stats_values = (data["followers"], data["public_repositories"], data["total"], current, data["stars"])
+    for (slug, title, icon), value in zip(STAT_TILES, stats_values, strict=True):
+        figures[f"stat-{slug}"] = stats_tile(title, value, icon)
+        figures[f"stat-{slug}-light"] = stats_tile(title, value, icon, light=True)
     avg_text = f"{average:.2f}" if average is not None else "Unavailable"
     summary = " · ".join(f"{title}: **{value}**" for title, value in values)
     sections = [
@@ -349,32 +343,29 @@ def install(data, root=ROOT):
     require(original.count(STATS_START) == original.count(STATS_END) == 1
             and original.index(STATS_START) < original.index(STATS_END),
             "Profile statistics insertion markers are missing or ambiguous.")
-    stats_md, _ = stats_markdown(data)
+    stats_md = stats_markdown()
     stats_updated = original.split(STATS_START)[0] + STATS_START + "\n\n" + stats_md + "\n\n" + STATS_END + original.split(STATS_END)[1]
-    original = stats_updated
     updated = (
-        original.split(START)[0]
+        stats_updated.split(START)[0]
         + START
         + "\n\n"
         + md
         + "\n\n"
         + END
-        + original.split(END)[1]
+        + stats_updated.split(END)[1]
     )
     for doc in figures.values():
         ElementTree.fromstring(doc)
     # Ignore timestamp-only changes when dispatch sees the same data and window.
     old_body = original.split(START)[1].split(END)[0]
-    if (old_body.split("Last successful refresh on ")[0] == updated.split(START)[1].split("Last successful refresh on ")[0]
+    if (original == stats_updated
+        and old_body.split("Last successful refresh on ")[0] == updated.split(START)[1].split("Last successful refresh on ")[0]
         and all((root / "assets" / (key + ".svg")).is_file()
                 and (root / "assets" / (key + ".svg")).read_text() == value
                 for key, value in figures.items())):
         return
-    for key in FILES:
-        path = root / "assets" / (key + ".svg")
-        path.write_text(figures[key], encoding="utf-8")
-    for key in ("profile-stats", "profile-stats-light"):
-        (root / "assets" / (key + ".svg")).write_text(figures[key], encoding="utf-8")
+    for key, doc in figures.items():
+        (root / "assets" / (key + ".svg")).write_text(doc, encoding="utf-8")
     readme.write_text(updated, encoding="utf-8")
 
 

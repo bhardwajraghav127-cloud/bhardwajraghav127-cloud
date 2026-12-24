@@ -9,7 +9,6 @@ from datetime import UTC, date, datetime, time, timedelta
 from html.parser import HTMLParser
 from http.client import HTTPSConnection, HTTPException
 from socket import gaierror
-from xml.etree import ElementTree as ET
 
 LOGIN = "bhardwajraghav127-cloud"
 DAYS = 365
@@ -375,19 +374,6 @@ def request_public_calendar(start, last):
         raise CollectionError("Public GitHub calendar returned unrecognized date or count markup.") from None
 
 
-def parse_profile_views(badge):
-    """Accept one integer rendered by the external page-hit counter, never its markup."""
-    try:
-        root = ET.fromstring(badge)
-        require(root.tag.rsplit("}", 1)[-1] == "svg")
-        values = {int(node.text.strip().replace(",", "")) for node in root.iter()
-                  if node.text and re.fullmatch(r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)", node.text.strip(), re.ASCII)}
-        require(len(values) == 1)
-        return number(values.pop())
-    except (ET.ParseError, TypeError, ValueError):
-        raise CollectionError("The approximate profile view counter returned an unreadable SVG value.") from None
-
-
 def fetch_public(start, last):
     expected = window(start)
     require(expected[-1] == last, "Public calendar request must span exactly 365 complete UTC dates.")
@@ -461,15 +447,6 @@ def fetch():
     require(observed.date() == now.date(), "UTC midnight passed during collection. Run collection again for the new date window.")
     try:
         snapshot = aggregate(result, observed, public_counts)
-        try:
-            badge = read_response(
-                "Approximate profile view counter", "komarev.com", "GET",
-                f"/ghpvc/?username={LOGIN}&label=Profile+views&color=0b1d33&style=flat-square",
-                {"User-Agent": "profile-activity-check", "Accept": "image/svg+xml"},
-            )
-            snapshot["profile_views"] = parse_profile_views(badge)
-        except (CollectionError, ET.ParseError, ValueError):
-            pass
         return validate(snapshot)
     except CollectionError:
         raise
