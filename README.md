@@ -12,9 +12,9 @@
 <!-- profile-stats:start -->
 
 <p>
-<img width="31%" src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+profile+views&amp;color=0b1d33&amp;style=for-the-badge" alt="Approximate GitHub profile page views, counted by Komarev">
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-followers-light.svg"><img width="31%" src="assets/stat-followers.svg" alt="Followers"></picture>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-repositories-light.svg"><img width="31%" src="assets/stat-repositories.svg" alt="Public repositories"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat&amp;color=087488"><img width="31%" align="middle" src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat&amp;color=246c82" alt="Approximate GitHub profile page views, counted by Komarev"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-followers-light.svg"><img width="31%" align="middle" src="assets/stat-followers.svg" alt="Followers"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-repositories-light.svg"><img width="31%" align="middle" src="assets/stat-repositories.svg" alt="Public repositories"></picture>
 </p>
 
 <p>

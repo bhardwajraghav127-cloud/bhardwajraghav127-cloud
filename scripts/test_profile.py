@@ -339,8 +339,10 @@ class DataTests(TestCase):
     def test_stats_use_one_live_badge_and_five_themed_tiles(self):
         figures, _ = build(example_snapshot())
         markup = stats_markdown()
-        self.assertEqual(markup.count("https://komarev.com/ghpvc/"), 1)
-        self.assertIn(f"username={LOGIN}&amp;", markup)
+        self.assertEqual(markup.count(f"username={LOGIN}&amp;"), 2)
+        self.assertIn('style=flat&amp;color=087488"><img', markup)
+        self.assertIn('align="middle" src="https://komarev.com/ghpvc/', markup)
+        self.assertIn('style=flat&amp;color=246c82" alt=', markup)
         self.assertEqual(markup.count('<img width="31%"'), 6)
         for slug, title, _ in STAT_TILES:
             for suffix, color in (("", "#0e1e31"), ("-light", "#ffffff")):

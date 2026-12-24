@@ -227,7 +227,7 @@ STAT_TILES = (
 )
 COUNTER_URL = (
     "https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud"
-    "&amp;label=Approx.+profile+views&amp;color=0b1d33&amp;style=for-the-badge"
+    "&amp;label=Approx.+views&amp;style=flat&amp;color="
 )
 
 
@@ -251,11 +251,18 @@ def stats_tile(title, value, icon, light=False):
 
 
 def stats_markdown():
-    images = [f'<img width="31%" src="{COUNTER_URL}" alt="Approximate GitHub profile page views, counted by Komarev">']
-    for slug, title, _ in STAT_TILES:
+    images = [
+        '<picture>'
+        f'<source media="(prefers-color-scheme: light)" srcset="{COUNTER_URL}087488">'
+        f'<img width="31%" align="middle" src="{COUNTER_URL}246c82" '
+        'alt="Approximate GitHub profile page views, counted by Komarev">'
+        '</picture>'
+    ]
+    for index, (slug, title, _) in enumerate(STAT_TILES):
+        alignment = ' align="middle"' if index < 2 else ''
         images.append(
             f'<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-{slug}-light.svg">'
-            f'<img width="31%" src="assets/stat-{slug}.svg" alt="{title}"></picture>'
+            f'<img width="31%"{alignment} src="assets/stat-{slug}.svg" alt="{title}"></picture>'
         )
     return "<p>\n" + "\n".join(images[:3]) + "\n</p>\n\n<p>\n" + "\n".join(images[3:]) + "\n</p>"
 
