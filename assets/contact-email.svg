@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="44" viewBox="0 0 136 44" role="img" aria-labelledby="title desc">
+  <title id="title">Contact Me</title>
+  <desc id="desc">Contact me by email</desc>
+  <rect x=".5" y=".5" width="135" height="43" rx="10" fill="#101F33" stroke="#526881"/>
+  <rect x="11" y="6" width="32" height="32" rx="7" fill="#FFFFFF"/>
+  <g transform="translate(15 13) scale(1.5)">
+    <path fill="#4285F4" d="M1.091 12h2.545V5.818L0 3.091v7.818C0 11.512.488 12 1.091 12Z"/>
+    <path fill="#34A853" d="M12.364 12h2.545c.603 0 1.091-.488 1.091-1.091V3.091l-3.636 2.727Z"/>
+    <path fill="#FBBC04" d="M12.364 1.091v4.727L16 3.091V1.636c0-1.348-1.539-2.118-2.618-1.309Z"/>
+    <path fill="#EA4335" d="M3.636 5.818V1.091L8 4.364l4.364-3.273v4.727L8 9.091Z"/>
+    <path fill="#C5221F" d="M0 1.636v1.455l3.636 2.727V1.091L2.618.327C1.539-.482 0 .288 0 1.636Z"/>
+  </g>
+  <text x="48" y="27.5" fill="#F2F8FF" font-family="Arial, sans-serif" font-size="16" font-weight="600">Contact Me</text>
+</svg>

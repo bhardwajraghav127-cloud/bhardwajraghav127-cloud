@@ -3,6 +3,12 @@
   <img width="100%" src="assets/hero-still.svg" alt="Raghav Sharma — Midnight Engineering">
 </picture></h1>
 
+<p>
+  <a href="https://www.linkedin.com/in/raghav-bhardwaj-7b9356378"><img src="assets/contact-linkedin.svg" width="136" height="44" alt="Open my LinkedIn profile"></a>
+  <a href="https://leetcode.com/u/Raghav127/"><img src="assets/contact-leetcode.svg" width="136" height="44" alt="Open my LeetCode profile"></a>
+  <a href="mailto:authenticrb018@gmail.com"><img src="assets/contact-email.svg" width="136" height="44" alt="Contact me by email"></a>
+</p>
+
 [Projects](#featured-projects) · [Engineering lab](#engineering-lab) · [Skills](#technical-skills) · [GitHub activity](#github-activity)
 
 I’m **Raghav Sharma**, a computer science student developing my skills in software engineering and full-stack development. I’m interested in how systems make decisions, from finding paths through graphs to making AI-assisted reviews easier to evaluate.
