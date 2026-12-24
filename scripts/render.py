@@ -219,52 +219,54 @@ def languages(rows):
 
 
 STAT_TILES = (
-    ("followers", "Followers", "↗"),
-    ("repositories", "Public repositories", "⌘"),
-    ("contributions", "Annual contributions", "▦"),
-    ("streak", "Current streak", "↗"),
-    ("stars", "Total stars earned", "★"),
+    ("followers", "Followers", "Followers"),
+    ("repositories", "Public repositories", "Public repos"),
+    ("contributions", "Annual contributions", "Contributions"),
+    ("streak", "Current streak", "Streak (days)"),
+    ("stars", "Total stars earned", "Stars earned"),
 )
+BADGE_WIDTH, BADGE_HEIGHT = 92, 20
+DARK_BADGE, LIGHT_BADGE = "#246c82", "#087488"
 COUNTER_URL = (
     "https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud"
-    "&amp;label=Approx.+views&amp;style=flat&amp;color="
+    "&amp;label=Approx.+views&amp;style=flat-square&amp;color="
 )
 
 
-def stats_tile(title, value, icon, light=False):
-    surface, border, disc, ring, accent, muted, ink = (
-        ("#ffffff", "#c7d6e2", "#e7f5f8", "#74b8c5", "#087488", "#476176", "#102338")
-        if light else
-        ("#0e1e31", "#243e58", "#12344a", "#2c8397", CYAN, SOFT, PALE)
-    )
-    content = (
-        f'<rect x="1" y="1" width="234" height="86" rx="11" fill="{surface}" stroke="{border}"/>'
-        f'<circle cx="31" cy="44" r="17" fill="{disc}" stroke="{ring}"/>'
-        + label(31, 50, icon, 14, accent, 700)
-        + label(58, 35, title, 15, muted, 550)
-        + label(58, 65, show(value), 21, ink, 700, True)
-    )
-    # The tile surface supplies its own background in both themes.
-    return svg(title, f"{title}: {show(value)}", 88, content, width=236, radius=12).replace(
-        '<rect width="236" height="88" fill="url(#base)"/>', ""
-    )
+def stats_tile(title, value, caption, light=False):
+    """Match the live badge's two-tone, square format."""
+    accent = LIGHT_BADGE if light else DARK_BADGE
+    count = show(value) if value is not None else "N/A"
+    count_size = min(10, 22 / (len(count) * 0.65))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" viewBox="0 0 {BADGE_WIDTH} {BADGE_HEIGHT}" role="img" aria-labelledby="t d">
+<title id="t">{title}</title>
+<desc id="d">{title}: {show(value)}</desc>
+<rect width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" fill="{accent}"/>
+<rect width="65" height="{BADGE_HEIGHT}" fill="#555"/>
+<g font-family="Verdana,Geneva,sans-serif" fill="#fff" text-anchor="middle">
+<text x="32.5" y="14" font-size="9">{caption}</text>
+<text x="78.5" y="14" font-size="{count_size:.1f}">{count}</text>
+</g>
+</svg>
+'''
 
 
 def stats_markdown():
-    images = [
-        '<picture>'
-        f'<source media="(prefers-color-scheme: light)" srcset="{COUNTER_URL}087488">'
-        f'<img width="31%" align="middle" src="{COUNTER_URL}246c82" '
-        'alt="Approximate GitHub profile page views, counted by Komarev">'
-        '</picture>'
-    ]
-    for index, (slug, title, _) in enumerate(STAT_TILES):
-        alignment = ' align="middle"' if index < 2 else ''
-        images.append(
-            f'<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-{slug}-light.svg">'
-            f'<img width="31%"{alignment} src="assets/stat-{slug}.svg" alt="{title}"></picture>'
+    def image(dark, light, alt):
+        return (
+            f'<picture><source media="(prefers-color-scheme: light)" srcset="{light}">'
+            f'<img width="{BADGE_WIDTH}" height="{BADGE_HEIGHT}" align="middle" '
+            f'src="{dark}" alt="{alt}"></picture>'
         )
-    return "<p>\n" + "\n".join(images[:3]) + "\n</p>\n\n<p>\n" + "\n".join(images[3:]) + "\n</p>"
+
+    images = [image(COUNTER_URL + DARK_BADGE[1:], COUNTER_URL + LIGHT_BADGE[1:],
+                    "Approximate GitHub profile page views, counted by Komarev")]
+    images.extend(image(f"assets/stat-{slug}.svg", f"assets/stat-{slug}-light.svg", title)
+                  for slug, title, _ in STAT_TILES)
+    def row(tiles):
+        return '<p align="center">\n' + "&nbsp;".join(tiles) + "\n</p>"
+
+    return row(images[:3]) + "\n\n" + row(images[3:])
 
 
 def build(data):
@@ -288,9 +290,9 @@ def build(data):
         ),
     }
     stats_values = (data["followers"], data["public_repositories"], data["total"], current, data["stars"])
-    for (slug, title, icon), value in zip(STAT_TILES, stats_values, strict=True):
-        figures[f"stat-{slug}"] = stats_tile(title, value, icon)
-        figures[f"stat-{slug}-light"] = stats_tile(title, value, icon, light=True)
+    for (slug, title, caption), value in zip(STAT_TILES, stats_values, strict=True):
+        figures[f"stat-{slug}"] = stats_tile(title, value, caption)
+        figures[f"stat-{slug}-light"] = stats_tile(title, value, caption, light=True)
     avg_text = f"{average:.2f}" if average is not None else "Unavailable"
     summary = " · ".join(f"{title}: **{value}**" for title, value in values)
     sections = [

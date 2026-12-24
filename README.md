@@ -11,16 +11,12 @@
 
 <!-- profile-stats:start -->
 
-<p>
-<picture><source media="(prefers-color-scheme: light)" srcset="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat&amp;color=087488"><img width="31%" align="middle" src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat&amp;color=246c82" alt="Approximate GitHub profile page views, counted by Komarev"></picture>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-followers-light.svg"><img width="31%" align="middle" src="assets/stat-followers.svg" alt="Followers"></picture>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-repositories-light.svg"><img width="31%" align="middle" src="assets/stat-repositories.svg" alt="Public repositories"></picture>
+<p align="center">
+<picture><source media="(prefers-color-scheme: light)" srcset="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat-square&amp;color=087488"><img width="92" height="20" align="middle" src="https://komarev.com/ghpvc/?username=bhardwajraghav127-cloud&amp;label=Approx.+views&amp;style=flat-square&amp;color=246c82" alt="Approximate GitHub profile page views, counted by Komarev"></picture>&nbsp;<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-followers-light.svg"><img width="92" height="20" align="middle" src="assets/stat-followers.svg" alt="Followers"></picture>&nbsp;<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-repositories-light.svg"><img width="92" height="20" align="middle" src="assets/stat-repositories.svg" alt="Public repositories"></picture>
 </p>
 
-<p>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-contributions-light.svg"><img width="31%" src="assets/stat-contributions.svg" alt="Annual contributions"></picture>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-streak-light.svg"><img width="31%" src="assets/stat-streak.svg" alt="Current streak"></picture>
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-stars-light.svg"><img width="31%" src="assets/stat-stars.svg" alt="Total stars earned"></picture>
+<p align="center">
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-contributions-light.svg"><img width="92" height="20" align="middle" src="assets/stat-contributions.svg" alt="Annual contributions"></picture>&nbsp;<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-streak-light.svg"><img width="92" height="20" align="middle" src="assets/stat-streak.svg" alt="Current streak"></picture>&nbsp;<picture><source media="(prefers-color-scheme: light)" srcset="assets/stat-stars-light.svg"><img width="92" height="20" align="middle" src="assets/stat-stars.svg" alt="Total stars earned"></picture>
 </p>
 
 <!-- profile-stats:end -->

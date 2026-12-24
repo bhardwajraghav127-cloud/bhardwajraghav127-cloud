@@ -340,17 +340,19 @@ class DataTests(TestCase):
         figures, _ = build(example_snapshot())
         markup = stats_markdown()
         self.assertEqual(markup.count(f"username={LOGIN}&amp;"), 2)
-        self.assertIn('style=flat&amp;color=087488"><img', markup)
+        self.assertIn('style=flat-square&amp;color=087488"><img', markup)
         self.assertIn('align="middle" src="https://komarev.com/ghpvc/', markup)
-        self.assertIn('style=flat&amp;color=246c82" alt=', markup)
-        self.assertEqual(markup.count('<img width="31%"'), 6)
+        self.assertIn('style=flat-square&amp;color=246c82" alt=', markup)
+        self.assertEqual(markup.count('<img width="92" height="20" align="middle"'), 6)
         for slug, title, _ in STAT_TILES:
-            for suffix, color in (("", "#0e1e31"), ("-light", "#ffffff")):
+            for suffix, color in (("", "#246c82"), ("-light", "#087488")):
                 name = f"stat-{slug}{suffix}"
                 self.assertIn(f"assets/{name}.svg", markup)
                 safe_svg(figures[name])
                 self.assertIn(f'<title id="t">{title}</title>', figures[name])
                 self.assertIn(f'fill="{color}"', figures[name])
+                self.assertIn('viewBox="0 0 92 20"', figures[name])
+                self.assertIn('fill="#555"', figures[name])
 
     def test_historical_snapshot_keeps_unobserved_profile_metrics_unavailable(self):
         data = {**example_snapshot(), "followers": None, "public_repositories": None, "stars": None}

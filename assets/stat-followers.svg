@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="236" height="88" viewBox="0 0 236 88" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="20" viewBox="0 0 92 20" role="img" aria-labelledby="t d">
 <title id="t">Followers</title>
 <desc id="d">Followers: 1</desc>
-<defs>
-<linearGradient id="base" x2=".9" y2=".55"><stop stop-color="#07111f"/><stop offset="1" stop-color="#0c1a2b"/></linearGradient>
-<linearGradient id="trace"><stop stop-color="#277baf"/><stop offset=".5" stop-color="#62fffd"/><stop offset="1" stop-color="#6687ff"/></linearGradient>
-<radialGradient id="glow"><stop stop-color="#31f9ff" stop-opacity=".55"/><stop offset="1" stop-color="#07c8ff" stop-opacity="0"/></radialGradient>
-<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#67c7ec" opacity=".23"/></pattern>
-<clipPath id="edge"><rect width="236" height="88" rx="12"/></clipPath>
-
-</defs>
-<g clip-path="url(#edge)">
-
-<rect x="1" y="1" width="234" height="86" rx="11" fill="#0e1e31" stroke="#243e58"/><circle cx="31" cy="44" r="17" fill="#12344a" stroke="#2c8397"/><text x="31" y="50" fill="#42e8f5" font-family="Avenir Next,Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="0">↗</text><text x="58" y="35" fill="#a8bfd3" font-family="Avenir Next,Arial,sans-serif" font-size="15" font-weight="550" letter-spacing="0">Followers</text><text x="58" y="65" fill="#f2f8ff" font-family="Menlo,Consolas,monospace" font-size="21" font-weight="700" letter-spacing="0">1</text>
-</g></svg>
+<rect width="92" height="20" fill="#246c82"/>
+<rect width="65" height="20" fill="#555"/>
+<g font-family="Verdana,Geneva,sans-serif" fill="#fff" text-anchor="middle">
+<text x="32.5" y="14" font-size="9">Followers</text>
+<text x="78.5" y="14" font-size="10.0">1</text>
+</g>
+</svg>
