@@ -101,9 +101,9 @@ I’m studying data structures and algorithms, software engineering and system d
 
 <!-- activity:start -->
 
-Annual contributions: **55** · Eligible commits: **6** · Current streak · days: **9** · Longest streak · days: **9** · Active days: **13** · Peak in one day: **9**. Average per active day: **4.23**.
+Annual contributions: **103** · Eligible commits: **18** · Current streak · days: **10** · Longest streak · days: **10** · Active days: **14** · Peak in one day: **22**. Average per active day: **7.36**.
 
-**2025-12-24 through 2026-12-23 UTC** · 365 complete days. The total matches the public profile calendar for this window.
+**2025-12-25 through 2026-12-24 UTC** · 365 complete days. The total matches the public profile calendar for this window.
 
 ![Annual contribution overview. Exact figures are listed above.](assets/overview.svg)
 
@@ -125,12 +125,12 @@ Annual contributions: **55** · Eligible commits: **6** · Current streak · day
 
 </details>
 
-![Share of GitHub-attributed bytes across owned public non-fork repositories. TypeScript 55.5%, C++ 27.7%, Python 12.0%, CSS 1.9%, JavaScript 1.4%, Other 1.6%.](assets/languages.svg)
+![Share of GitHub-attributed bytes across owned public non-fork repositories. TypeScript 55.0%, C++ 27.4%, Python 12.8%, CSS 1.9%, JavaScript 1.3%, Other 1.6%.](assets/languages.svg)
 
 <details>
 <summary>Read the underlying counts</summary>
 
-Eligible commits: 6 · Pull requests: 0 · Issues: 0 · Pull request reviews: 0 · Repositories created: 2. Restricted aggregate: 46. It is never added to the calendar total.
+Eligible commits: 18 · Pull requests: 0 · Issues: 0 · Pull request reviews: 0 · Repositories created: 3. Restricted aggregate: 81. It is never added to the calendar total.
 
 Partial months at the edges count only dates in the window. The current streak ends on the last complete UTC date.
 
@@ -148,67 +148,67 @@ Partial months at the edges count only dates in the window. The current streak e
 | Sep 2026 | 1 | 1 |
 | Oct 2026 | 0 | 1 |
 | Nov 2026 | 3 | 4 |
-| Dec 2026 | 51 | 55 |
+| Dec 2026 | 99 | 103 |
 
 | First date (UTC) | Daily counts in date order |
 | --- | --- |
-| 2025-12-24 | 0, 0, 0, 0, 0, 0, 0 |
-| 2025-12-31 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-01-07 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-01-14 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-01-21 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-01-28 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-02-04 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-02-11 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-02-18 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-02-25 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-03-04 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-03-11 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-03-18 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-03-25 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-04-01 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-04-08 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-04-15 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-04-22 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-04-29 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-05-06 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-05-13 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-05-20 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-05-27 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-06-03 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-06-10 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-06-17 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-06-24 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-07-01 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-07-08 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-07-15 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-07-22 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-07-29 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-08-05 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-08-12 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-08-19 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-08-26 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-09-02 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-09-09 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-09-16 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-09-23 | 0, 0, 1, 0, 0, 0, 0 |
-| 2026-09-30 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-10-07 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-10-14 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-10-21 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-10-28 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-11-04 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-11-11 | 0, 3, 0, 0, 0, 0, 0 |
-| 2026-11-18 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-11-25 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-12-02 | 0, 0, 0, 0, 0, 0, 0 |
-| 2026-12-09 | 0, 0, 0, 5, 4, 0, 3 |
-| 2026-12-16 | 1, 4, 3, 9, 6, 9, 6 |
-| 2026-12-23 | 1 |
+| 2025-12-25 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-01 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-08 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-15 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-22 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-01-29 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-05 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-12 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-19 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-02-26 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-05 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-12 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-19 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-03-26 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-02 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-09 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-16 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-23 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-04-30 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-07 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-14 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-21 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-05-28 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-04 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-11 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-18 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-06-25 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-02 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-09 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-16 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-23 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-07-30 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-06 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-13 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-20 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-08-27 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-03 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-10 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-17 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-09-24 | 0, 1, 0, 0, 0, 0, 0 |
+| 2026-10-01 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-08 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-15 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-22 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-10-29 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-05 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-12 | 3, 0, 0, 0, 0, 0, 0 |
+| 2026-11-19 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-11-26 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-12-03 | 0, 0, 0, 0, 0, 0, 0 |
+| 2026-12-10 | 0, 0, 5, 4, 0, 3, 1 |
+| 2026-12-17 | 4, 3, 9, 11, 15, 17, 5 |
+| 2026-12-24 | 22 |
 
 </details>
 
-Last successful refresh on 24 Dec 2026 at 13:14:34 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
+Last successful refresh on 25 Dec 2026 at 10:42:46 UTC. [Chart methodology](MAINTENANCE.md#data-scope)
 
 <!-- activity:end -->
 
